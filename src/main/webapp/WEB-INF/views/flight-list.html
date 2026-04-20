@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý Chuyến bay</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container mt-4">
+        <form method="get" th:action="@{/flights}" class="row g-3 mb-4 align-items-center">
+            <div class="col-md-4">
+                <input type="text" name="keyword" class="form-control" placeholder="Search..."
+                       th:value="${param.keyword}" style="border: 1px solid #000;">
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-outline-dark w-100">Search</button>
+            </div>
+            <div class="col-md-4"></div>
+            <div class="col-md-2 text-end">
+                <a th:href="@{/flights/create}" class="btn btn-outline-dark w-100">Add</a>
+            </div>
+        </form>
+
+        <div class="table-responsive">
+            <table class="table table-bordered text-center align-middle">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Số hiệu chuyến bay</th>
+                        <th>Điểm đến</th>
+                        <th>Thời gian khởi hành</th>
+                        <th>Giá vé</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="flight, stat : ${flights}">
+                        <td th:text="${stat.count}"></td>
+                        <td th:text="${flight.flightNumber}"></td>
+                        <td th:text="${flight.destination}"></td>
+                        <td th:text="${#temporals.format(flight.departureTime, 'yyyy-MM-dd HH:mm')}"></td>
+                        <td>
+                            <div class="d-flex align-items-center justify-content-center">
+                                <img th:src="${!#strings.isEmpty(flight.airlineLogo)} ? @{/uploads/{img}(img=${flight.airlineLogo})} : @{/uploads/default.png}"
+                                     alt="Logo"
+                                     style="width:40px; height:25px; object-fit:contain; margin-right: 10px;"
+                                     onerror="this.src='/uploads/default.png'">
+                                <a th:href="@{/flights/edit/{id}(id=${flight.id})}" class="text-decoration-none text-primary me-1">Sửa</a> |
+                                <a th:href="@{/flights/delete/{id}(id=${flight.id})}"
+                                   class="text-decoration-none text-primary ms-1"
+                                   onclick="return confirm('Bạn có chắc muốn xóa chuyến bay này?')">
+                                   Xóa
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(flights)}">
+                        <td colspan="5" class="py-3">Hiện tại chưa có chuyến bay nào được khai thác</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+
